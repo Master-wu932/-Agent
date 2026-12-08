@@ -1,0 +1,127 @@
+[
+  {
+    "doc_id": "size_chart_brandA_dress_v3",
+    "brand": "品牌A",
+    "category": "连衣裙",
+    "version": "v3",
+    "updated_at": "2026-10-02",
+    "pattern": "修身偏窄",
+    "pattern_bias_cm": -1.5,
+    "ease_cm": 4.0,
+    "fit_note": "该品牌连衣裙版型偏窄，肩宽与胸围处于临界值时建议选大一码。",
+    "dimensions": ["bust", "waist", "hip", "shoulder", "stature"],
+    "sizes": [
+      {"size": "S", "bust": [80, 84], "waist": [62, 66], "hip": [86, 90], "shoulder": [35.5, 36.5], "stature": [155, 162]},
+      {"size": "M", "bust": [84, 88], "waist": [66, 70], "hip": [90, 94], "shoulder": [36.5, 37.5], "stature": [160, 168]},
+      {"size": "L", "bust": [88, 92], "waist": [70, 74], "hip": [94, 98], "shoulder": [37.5, 38.5], "stature": [165, 172]},
+      {"size": "XL", "bust": [92, 97], "waist": [74, 79], "hip": [98, 103], "shoulder": [38.5, 40.0], "stature": [170, 176]}
+    ]
+  },
+  {
+    "doc_id": "size_chart_brandB_shirt_v2",
+    "brand": "品牌B",
+    "category": "衬衫",
+    "version": "v2",
+    "updated_at": "2026-10-11",
+    "pattern": "直筒",
+    "pattern_bias_cm": 0.0,
+    "ease_cm": 6.0,
+    "fit_note": "直筒版型，按平时尺码选择即可；肩宽超过区间上限时选大一码。",
+    "dimensions": ["bust", "waist", "shoulder", "stature"],
+    "sizes": [
+      {"size": "S", "bust": [78, 82], "waist": [60, 64], "shoulder": [35.0, 36.0], "stature": [155, 162]},
+      {"size": "M", "bust": [82, 86], "waist": [64, 68], "shoulder": [36.0, 37.0], "stature": [160, 168]},
+      {"size": "L", "bust": [86, 90], "waist": [68, 72], "shoulder": [37.0, 38.0], "stature": [165, 172]},
+      {"size": "XL", "bust": [90, 95], "waist": [72, 77], "shoulder": [38.0, 39.5], "stature": [170, 176]}
+    ]
+  },
+  {
+    "doc_id": "size_chart_brandB_pants_v1",
+    "brand": "品牌B",
+    "category": "裤装",
+    "version": "v1",
+    "updated_at": "2026-10-05",
+    "pattern": "高腰直筒",
+    "pattern_bias_cm": 0.0,
+    "ease_cm": 2.0,
+    "fit_note": "高腰款式，以腰围为主判据；腰围临界时优先选大一码。",
+    "dimensions": ["waist", "hip", "stature"],
+    "sizes": [
+      {"size": "S", "waist": [62, 66], "hip": [86, 90], "stature": [155, 162]},
+      {"size": "M", "waist": [66, 70], "hip": [90, 94], "stature": [160, 168]},
+      {"size": "L", "waist": [70, 75], "hip": [94, 99], "stature": [165, 172]},
+      {"size": "XL", "waist": [75, 80], "hip": [99, 104], "stature": [170, 176]}
+    ]
+  },
+  {
+    "doc_id": "size_chart_brandC_knit_v1",
+    "brand": "品牌C",
+    "category": "针织衫",
+    "version": "v1",
+    "updated_at": "2026-10-20",
+    "pattern": "微落肩宽松",
+    "pattern_bias_cm": 1.0,
+    "ease_cm": 8.0,
+    "fit_note": "针织有弹性且为微落肩，肩宽无需严格匹配；胸围处于区间下沿时可保持原码。",
+    "dimensions": ["bust", "waist", "shoulder"],
+    "sizes": [
+      {"size": "S", "bust": [80, 84], "waist": [62, 66], "shoulder": [38.0, 39.5]},
+      {"size": "M", "bust": [84, 88], "waist": [66, 70], "shoulder": [39.5, 41.0]},
+      {"size": "L", "bust": [88, 93], "waist": [70, 75], "shoulder": [41.0, 42.5]}
+    ]
+  },
+  {
+    "doc_id": "size_chart_brandC_skirt_v1",
+    "brand": "品牌C",
+    "category": "半身裙",
+    "version": "v1",
+    "updated_at": "2026-09-29",
+    "pattern": "高腰A字",
+    "pattern_bias_cm": 0.0,
+    "ease_cm": 2.0,
+    "fit_note": "A字裙摆对臀围宽容，腰围为主要判据。",
+    "dimensions": ["waist", "hip"],
+    "sizes": [
+      {"size": "S", "waist": [62, 66], "hip": [86, 90]},
+      {"size": "M", "waist": [66, 70], "hip": [90, 94]},
+      {"size": "L", "waist": [70, 75], "hip": [94, 99]},
+      {"size": "XL", "waist": [75, 80], "hip": [99, 104]}
+    ]
+  },
+  {
+    "doc_id": "size_chart_brandA_coat_v2",
+    "brand": "品牌A",
+    "category": "风衣",
+    "version": "v2",
+    "updated_at": "2026-10-08",
+    "pattern": "宽松廓形",
+    "pattern_bias_cm": 2.0,
+    "ease_cm": 12.0,
+    "fit_note": "落肩廓形，本身留有较大松量；想收腰效果按正常码，想更松弛可选大一码。",
+    "dimensions": ["bust", "shoulder", "stature"],
+    "sizes": [
+      {"size": "S", "bust": [84, 88], "shoulder": [37.0, 38.5], "stature": [155, 162]},
+      {"size": "M", "bust": [88, 92], "shoulder": [38.5, 40.0], "stature": [160, 168]},
+      {"size": "L", "bust": [92, 96], "shoulder": [40.0, 41.5], "stature": [165, 172]},
+      {"size": "XL", "bust": [96, 101], "shoulder": [41.5, 43.0], "stature": [170, 176]}
+    ]
+  },
+  {
+    "doc_id": "size_chart_brandB_tshirt_v1",
+    "brand": "品牌B",
+    "category": "T恤",
+    "version": "v1",
+    "updated_at": "2026-08-30",
+    "pattern": "直筒微落肩",
+    "pattern_bias_cm": 0.5,
+    "ease_cm": 6.0,
+    "fit_note": "棉质微弹，按胸围选码即可，追求宽松可加一码。",
+    "dimensions": ["bust", "stature"],
+    "sizes": [
+      {"size": "S", "bust": [78, 82], "stature": [155, 162]},
+      {"size": "M", "bust": [82, 86], "stature": [160, 168]},
+      {"size": "L", "bust": [86, 90], "stature": [165, 172]},
+      {"size": "XL", "bust": [90, 95], "stature": [170, 176]}
+    ]
+  }
+]

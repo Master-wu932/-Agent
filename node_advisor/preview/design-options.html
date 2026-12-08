@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>服装顾问室 · 前端方案预览 A/B/C</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body {
+    background: #e9e6df;
+    color: #1b1b1b;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- 顶部切换条 ---------- */
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    padding: 14px 22px;
+    background: rgba(255, 255, 255, 0.94);
+    border-bottom: 1px solid #d8d5cd;
+    backdrop-filter: blur(8px);
+  }
+  .toolbar h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em; }
+  .toolbar .sub { font-size: 12.5px; color: #6b675e; }
+  .tabs { display: flex; gap: 8px; margin-left: auto; }
+  .tabs button {
+    padding: 8px 16px;
+    border: 1px solid #ccc8bf;
+    border-radius: 999px;
+    background: #fff;
+    color: #3b3833;
+    font: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .tabs button:hover { border-color: #8b857a; }
+  .tabs button.on { background: #23201b; border-color: #23201b; color: #fff; }
+
+  .stage { padding: 26px 18px 56px; background: var(--bg); min-height: calc(100vh - 72px); }
+
+  /* ---------- 主题变量：A 宣纸编辑台 ---------- */
+  .stage[data-theme="a"] {
+    --bg: #f4eee2;
+    --panel: #fffcf6;
+    --panel-2: #fbf6ec;
+    --ink: #1f1b16;
+    --ink-2: #575046;
+    --line: #ddd2be;
+    --line-strong: #c4b7a0;
+    --accent: #a9432a;
+    --accent-ink: #fff8ec;
+    --accent-soft: rgba(169, 67, 42, 0.08);
+    --user-bg: #26211b;
+    --user-ink: #fbf4e6;
+    --bot-bg: #fffdf8;
+    --radius: 6px;
+    --radius-sm: 4px;
+    --shadow: none;
+    --head-font: Georgia, "Times New Roman", "Songti SC", "SimSun", serif;
+    --head-weight: 600;
+    --head-size: 26px;
+    --bar: 3px;
+  }
+
+  /* ---------- 主题变量：B 雾蓝极简 ---------- */
+  .stage[data-theme="b"] {
+    --bg: #eef2f7;
+    --panel: #ffffff;
+    --panel-2: #f6f8fb;
+    --ink: #141922;
+    --ink-2: #5a6577;
+    --line: #dde4ee;
+    --line-strong: #c3cede;
+    --accent: #2f4e86;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(47, 78, 134, 0.07);
+    --user-bg: #2f4e86;
+    --user-ink: #ffffff;
+    --bot-bg: #ffffff;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 12px 32px rgba(20, 25, 34, 0.08);
+    --head-font: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --head-weight: 600;
+    --head-size: 23px;
+    --bar: 0px;
+  }
+
+  /* ---------- 主题变量：C 夜航暗色 ---------- */
+  .stage[data-theme="c"] {
+    --bg: #0f1013;
+    --panel: #171920;
+    --panel-2: #1c1f27;
+    --ink: #f1ece2;
+    --ink-2: #a8a397;
+    --line: #2b2e37;
+    --line-strong: #3b3f4a;
+    --accent: #c9a96b;
+    --accent-ink: #1a160f;
+    --accent-soft: rgba(201, 169, 107, 0.1);
+    --user-bg: #c9a96b;
+    --user-ink: #1a160f;
+    --bot-bg: #1c1f27;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    --head-font: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --head-weight: 500;
+    --head-size: 23px;
+    --bar: 0px;
+  }
+
+  /* ---------- 应用骨架 ---------- */
+  .app {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+    color: var(--ink);
+  }
+
+  /* 左栏 */
+  .rail {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 22px 20px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .brandline { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .brand-kicker {
+    font-size: 11.5px;
+    letter-spacing: 0.16em;
+    color: var(--accent);
+  }
+  .brand-name {
+    margin: 6px 0 0;
+    font-family: var(--head-font);
+    font-size: var(--head-size);
+    font-weight: var(--head-weight);
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+  }
+  .brand-en {
+    margin-top: 6px;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--ink-2);
+  }
+  .seal {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    color: var(--accent);
+    font-size: 10.5px;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .lede { margin: 0; font-size: 13.5px; line-height: 1.8; color: var(--ink-2); }
+  .lede strong { color: var(--ink); font-weight: 600; }
+
+  .rail-block { padding-top: 14px; border-top: 1px solid var(--line); }
+  .rail-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 9px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--ink-2);
+  }
+  .rail-label .tip { font-size: 11.5px; letter-spacing: 0; color: var(--ink-2); opacity: 0.8; }
+
+  /* 性别选择 */
+  .seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 4px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: calc(var(--radius-sm) + 4px);
+  }
+  .seg button {
+    padding: 8px 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .seg button:hover { color: var(--ink); }
+  .seg button.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .seg-note { margin: 7px 0 0; font-size: 11.5px; color: var(--ink-2); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .rail-foot { font-size: 11.5px; line-height: 1.8; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 12px; }
+
+  /* 对话区 */
+  .chat {
+    display: flex;
+    flex-direction: column;
+    min-height: 660px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .chat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .chat-head h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: 0.01em; }
+  .chat-head p { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-2); }
+  .head-actions { display: flex; align-items: center; gap: 10px; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
+  .status i { width: 7px; height: 7px; border-radius: 50%; background: #3f9a6e; display: inline-block; }
+  .ghost {
+    padding: 7px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .messages {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 22px 20px;
+    overflow-y: auto;
+  }
+  .msg { display: flex; flex-direction: column; gap: 6px; max-width: 100%; }
+  .msg.user { align-items: flex-end; }
+  .who { font-size: 11.5px; letter-spacing: 0.08em; color: var(--ink-2); }
+
+  .bubble {
+    max-width: 78%;
+    padding: 13px 16px;
+    background: var(--bot-bg);
+    border: 1px solid var(--line);
+    border-left: var(--bar) solid var(--accent);
+    border-radius: var(--radius);
+    font-size: 15.5px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .user .bubble {
+    background: var(--user-bg);
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    color: var(--user-ink);
+  }
+  .bubble strong { font-weight: 600; }
+  .bubble .quote {
+    display: block;
+    margin-top: 8px;
+    padding-left: 10px;
+    border-left: 2px solid var(--line-strong);
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+  .bubble-photo {
+    display: grid;
+    place-items: center;
+    width: 148px;
+    height: 104px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background:
+      linear-gradient(140deg, #6d7590 0%, #565d74 46%, #3c4256 100%);
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+  }
+
+  /* 识图结果卡 */
+  .stylecard {
+    align-self: flex-start;
+    width: min(78%, 460px);
+    padding: 14px 16px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .stylecard .sc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+  .stylecard .sc-head span:last-child { color: var(--ink-2); letter-spacing: 0; }
+  .sc-row { display: grid; grid-template-columns: 62px 1fr; gap: 10px; padding: 5px 0; }
+  .sc-row .k { font-size: 12.5px; color: var(--ink-2); }
+  .sc-row .v { font-size: 13.5px; color: var(--ink); line-height: 1.7; }
+  .sc-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .sc-tag {
+    padding: 2px 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel);
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+
+  /* 输入区 */
+  .composer { padding: 16px 20px 18px; border-top: 1px solid var(--line); background: var(--panel); }
+  .composer-top { display: flex; align-items: baseline; gap: 10px; margin-bottom: 9px; }
+  .composer-top strong { font-size: 13.5px; font-weight: 600; }
+  .composer-top span { font-size: 12.5px; color: var(--ink-2); }
+
+  /* 上传区：默认 / 悬停 / 已选 */
+  .uploader {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 16px;
+    margin-bottom: 10px;
+    background: var(--panel-2);
+    border: 1.5px dashed var(--line-strong);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+  }
+  .uploader:hover, .uploader.drag { border-color: var(--accent); background: var(--accent-soft); }
+  .up-icon {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: var(--radius-sm);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--accent);
+  }
+  .up-icon svg { width: 24px; height: 24px; }
+  .up-text { flex: 1; min-width: 0; }
+  .up-title { display: block; font-size: 14.5px; font-weight: 600; }
+  .up-sub { display: block; margin-top: 3px; font-size: 12.5px; color: var(--ink-2); }
+  .up-cta {
+    flex: 0 0 auto;
+    padding: 7px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    color: var(--ink-2);
+    background: var(--panel);
+  }
+  .uploader.has-file { border-style: solid; border-color: var(--line); background: var(--panel-2); }
+  .thumb {
+    flex: 0 0 auto;
+    display: block;
+    width: 46px;
+    height: 46px;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(140deg, #6d7590, #3c4256);
+    border: 1px solid var(--line);
+  }
+  .file-remove {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .file-remove:hover { border-color: var(--accent); }
+
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 76px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--panel);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 15.5px;
+    line-height: 1.7;
+    resize: vertical;
+  }
+  textarea::placeholder { color: var(--ink-2); opacity: 0.75; }
+  textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+  .composer-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+  .keys { font-size: 12px; color: var(--ink-2); }
+  .send {
+    padding: 10px 24px;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter .15s ease;
+  }
+  .send:hover { filter: brightness(1.08); }
+
+  /* 主题微调 */
+  .stage[data-theme="a"] .bubble { box-shadow: 2px 2px 0 rgba(31, 27, 22, 0.05); }
+  .stage[data-theme="a"] .stylecard { border-left: 3px solid var(--accent); }
+  .stage[data-theme="b"] .stylecard { border-left: 0; box-shadow: 0 6px 20px rgba(20, 25, 34, 0.05); }
+  .stage[data-theme="b"] .user .bubble { box-shadow: 0 6px 18px rgba(47, 78, 134, 0.24); }
+  .stage[data-theme="b"] .rail { box-shadow: 0 12px 32px rgba(20, 25, 34, 0.06); }
+  .stage[data-theme="c"] .bubble { box-shadow: none; }
+  .stage[data-theme="c"] .status i { background: #58b98a; }
+  .stage[data-theme="c"] .seal { border-color: var(--accent); }
+  .stage[data-theme="c"] .stylecard { border-left: 1px solid var(--line); }
+
+  .typing { display: inline-flex; gap: 5px; align-items: center; }
+  .typing i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); animation: blink 1.1s infinite; }
+  .typing i:nth-child(2) { animation-delay: .15s; }
+  .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes blink { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+
+  @media (max-width: 940px) {
+    .app { grid-template-columns: 1fr; }
+    .rail { order: 2; }
+    .chat { min-height: 520px; order: 1; }
+    .bubble, .stylecard { max-width: 96%; width: auto; }
+    .toolbar .sub { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div>
+    <h1>服装顾问室 · 前端方案预览</h1>
+    <div class="sub">同一套内容三种视觉，重点看：字是否清晰 / 气泡是否和谐 / 性别选择 / 照片上传区</div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button data-theme="a" class="on">A 宣纸编辑台</button>
+    <button data-theme="b">B 雾蓝极简</button>
+    <button data-theme="c">C 夜航暗色</button>
+  </div>
+</div>
+
+<main class="stage" data-theme="a" id="stage">
+  <div class="app">
+    <aside class="rail">
+      <div class="brandline">
+        <div>
+          <div class="brand-kicker">WARDROBE ADVISOR</div>
+          <h2 class="brand-name">服装顾问室</h2>
+          <div class="brand-en">SIZE · OUTFIT · FABRIC</div>
+        </div>
+        <div class="seal">服装<br/>顾问</div>
+      </div>
+      <p class="lede">先看照片，再谈搭配。<strong>尺码、场合、面料</strong>都可以问，回答会标注依据。</p>
+
+      <div class="rail-block">
+        <div class="rail-label"><span>我的偏好</span><span class="tip">影响推荐方向</span></div>
+        <div class="seg" id="gender" role="radiogroup" aria-label="性别偏好">
+          <button class="on" role="radio" aria-checked="true">女装</button>
+          <button role="radio" aria-checked="false">男装</button>
+          <button role="radio" aria-checked="false">中性</button>
+        </div>
+        <p class="seg-note" id="genderNote">当前按女装尺码表与版型推荐。</p>
+      </div>
+
+      <div class="rail-block">
+        <div class="rail-label"><span>你可以这样问</span></div>
+        <div class="chips">
+          <button class="chip">这是什么风格</button>
+          <button class="chip">配什么鞋</button>
+          <button class="chip">我穿什么码</button>
+          <button class="chip">风衣怎么选面料</button>
+        </div>
+      </div>
+
+      <div class="rail-foot">照片仅在本次会话中用于识图；回答会区分「照片可见」与「需要你补充」的信息。</div>
+    </aside>
+
+    <section class="chat">
+      <header class="chat-head">
+        <div>
+          <h2>搭配顾问</h2>
+          <p>尺码 · 场合 · 面料 · 照片识图</p>
+        </div>
+        <div class="head-actions">
+          <span class="status"><i></i>在线</span>
+          <button class="ghost">新对话</button>
+        </div>
+      </header>
+
+      <div class="messages" id="messages">
+        <div class="msg bot">
+          <div class="who">顾问</div>
+          <div class="bubble">你好，我是服装顾问。可以上传一张穿搭照片让我看风格，也可以直接问尺码、场合或面料。想按你的性别给建议，先在左边选一下「女装 / 男装 / 中性」。</div>
+        </div>
+
+        <div class="msg user">
+          <div class="who">你</div>
+          <div class="bubble">这个是什么风格的衣服</div>
+          <div class="bubble-photo">LOOK · 1129</div>
+        </div>
+
+        <div class="stylecard">
+          <div class="sc-head"><span>照片识别</span><span>qwen3-vl-plus · 3.2s</span></div>
+          <div class="sc-row"><span class="k">风格</span><span class="v"><span class="sc-tags"><span class="sc-tag">休闲</span><span class="sc-tag">时尚</span><span class="sc-tag">极简</span></span></span></div>
+          <div class="sc-row"><span class="k">单品</span><span class="v">深色连衣裙、黑色长款风衣</span></div>
+          <div class="sc-row"><span class="k">配色</span><span class="v">深蓝 + 黑</span></div>
+          <div class="sc-row"><span class="k">场合</span><span class="v">日常外出 · 通勤</span></div>
+        </div>
+
+        <div class="msg bot">
+          <div class="who">顾问</div>
+          <div class="bubble"><strong>【照片分析】</strong>
+整体是简约都市通勤风：深色连衣裙做内搭，黑色长款风衣压住廓形，配色克制，日常外出和通勤都成立。
+
+· 版型：连衣裙合身，风衣宽松垂坠，形成内紧外松的层次。
+· 建议：把风衣袖口挽起露出手腕，再配一双简洁的乐福鞋，整体会更利落。
+<span class="quote">以上只基于照片可见信息，没有套用你之前填写的身材数据。</span></div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <div class="composer-top">
+          <strong>照片识别</strong>
+          <span>可选 · 上传后顾问会先看图再回答</span>
+        </div>
+
+        <div class="uploader" id="uploader" role="button" tabindex="0" aria-label="上传穿搭照片">
+          <span class="up-icon" id="upIcon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <circle cx="8.5" cy="9.5" r="1.5"></circle>
+              <path d="M21 15l-5-5L5 20"></path>
+            </svg>
+          </span>
+          <span class="thumb" id="thumb" hidden></span>
+          <span class="up-text">
+            <span class="up-title" id="upTitle">拖入穿搭照片，或点击上传</span>
+            <span class="up-sub" id="upSub">支持 JPG / PNG，单张不超过 5MB</span>
+          </span>
+          <span class="up-cta" id="upCta">选择照片</span>
+          <button class="file-remove" id="upRemove" type="button" hidden>移除</button>
+        </div>
+
+        <textarea id="input" rows="2" placeholder="描述你的需求，例如：这件风衣配什么鞋？"></textarea>
+        <div class="composer-foot">
+          <span class="keys">Enter 发送 · Shift + Enter 换行</span>
+          <button class="send" id="send">发送</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+  var stage = document.getElementById("stage");
+  var tabs = document.getElementById("tabs");
+  tabs.addEventListener("click", function (event) {
+    var btn = event.target.closest("button[data-theme]");
+    if (!btn) return;
+    stage.setAttribute("data-theme", btn.getAttribute("data-theme"));
+    Array.prototype.forEach.call(tabs.querySelectorAll("button"), function (item) {
+      item.classList.toggle("on", item === btn);
+    });
+  });
+
+  var gender = document.getElementById("gender");
+  var genderNote = document.getElementById("genderNote");
+  var notes = {
+    "女装": "当前按女装尺码表与版型推荐。",
+    "男装": "当前按男装尺码表与版型推荐。",
+    "中性": "当前按中性版型推荐，尺码会同时给出男女参考。"
+  };
+  gender.addEventListener("click", function (event) {
+    var btn = event.target.closest("button");
+    if (!btn) return;
+    Array.prototype.forEach.call(gender.querySelectorAll("button"), function (item) {
+      var on = item === btn;
+      item.classList.toggle("on", on);
+      item.setAttribute("aria-checked", on ? "true" : "false");
+    });
+    genderNote.textContent = notes[btn.textContent.trim()] || "";
+  });
+
+  var uploader = document.getElementById("uploader");
+  var upIcon = document.getElementById("upIcon");
+  var thumb = document.getElementById("thumb");
+  var upTitle = document.getElementById("upTitle");
+  var upSub = document.getElementById("upSub");
+  var upCta = document.getElementById("upCta");
+  var upRemove = document.getElementById("upRemove");
+
+  function setFile(has) {
+    uploader.classList.toggle("has-file", has);
+    upIcon.hidden = has;
+    thumb.hidden = !has;
+    upCta.hidden = has;
+    upRemove.hidden = !has;
+    if (has) {
+      upTitle.textContent = "look-1129.jpg";
+      upSub.textContent = "已选择 · 1.8MB · 发送时会先识别风格";
+    } else {
+      upTitle.textContent = "拖入穿搭照片，或点击上传";
+      upSub.textContent = "支持 JPG / PNG，单张不超过 5MB";
+    }
+  }
+
+  uploader.addEventListener("click", function (event) {
+    if (event.target === upRemove) return;
+    setFile(!uploader.classList.contains("has-file"));
+  });
+  upRemove.addEventListener("click", function (event) {
+    event.stopPropagation();
+    setFile(false);
+  });
+  uploader.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      setFile(!uploader.classList.contains("has-file"));
+    }
+  });
+  ["dragenter", "dragover"].forEach(function (name) {
+    uploader.addEventListener(name, function (event) {
+      event.preventDefault();
+      uploader.classList.add("drag");
+    });
+  });
+  ["dragleave", "drop"].forEach(function (name) {
+    uploader.addEventListener(name, function (event) {
+      event.preventDefault();
+      uploader.classList.remove("drag");
+    });
+  });
+  uploader.addEventListener("drop", function () { setFile(true); });
+
+  var input = document.getElementById("input");
+  var messages = document.getElementById("messages");
+  var send = document.getElementById("send");
+
+  function addUser(text) {
+    var msg = document.createElement("div");
+    msg.className = "msg user";
+    var who = document.createElement("div");
+    who.className = "who";
+    who.textContent = "你";
+    var bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.textContent = text;
+    msg.appendChild(who);
+    msg.appendChild(bubble);
+    messages.appendChild(msg);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function addBot(text) {
+    var msg = document.createElement("div");
+    msg.className = "msg bot";
+    var who = document.createElement("div");
+    who.className = "who";
+    who.textContent = "顾问";
+    var bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+    msg.appendChild(who);
+    msg.appendChild(bubble);
+    messages.appendChild(msg);
+    messages.scrollTop = messages.scrollHeight;
+    setTimeout(function () {
+      bubble.textContent = text;
+      messages.scrollTop = messages.scrollHeight;
+    }, 900);
+  }
+
+  function submit() {
+    var text = input.value.trim();
+    if (!text) return;
+    addUser(text);
+    input.value = "";
+    addBot("这是方案预览里的模拟回复：实际页面会按照片识别结果或尺码数据作答，并把「照片可见」与「需要补充」分开标注。");
+  }
+
+  send.addEventListener("click", submit);
+  input.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      submit();
+    }
+  });
+</script>
+</body>
+</html>
